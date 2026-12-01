@@ -1,0 +1,30 @@
+# Render Blueprint: Dashboard -> New -> Blueprint -> pick this repo.
+# You'll be asked for GEMINI_API_KEY (stored as a secret on Render, never in git).
+services:
+  - type: web
+    name: brandpulse
+    runtime: docker
+    plan: free
+    dockerfilePath: ./Dockerfile
+    healthCheckPath: /api/meta
+    autoDeploy: true
+    envVars:
+      - key: LLM_PROVIDER
+        value: gemini            # set to "offline" to run without any LLM key
+      - key: GEMINI_API_KEY
+        sync: false              # entered in the Render dashboard
+      - key: GEMINI_MODELS
+        value: gemini-3.5-flash,gemini-3.5-flash-lite,gemini-3.1-flash-lite
+      - key: ASK_LIMIT_PER_IP_PER_HOUR
+        value: "20"              # protects the free Gemini quota on a public URL
+      - key: ASK_LIMIT_PER_HOUR
+        value: "200"
+
+  - type: web
+    name: brandpulse-workbench
+    runtime: docker
+    plan: free
+    dockerfilePath: ./Dockerfile
+    dockerCommand: sh scripts/start.sh workbench
+    healthCheckPath: /_stcore/health
+    autoDeploy: true

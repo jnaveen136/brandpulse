@@ -199,7 +199,7 @@ elif page == "Health Score lab":
     st.altair_chart(alt.Chart(h).mark_bar(cornerRadiusEnd=4).encode(
         x=alt.X("health_score:Q", scale=alt.Scale(domain=[0, 100]), title="Health Score"),
         y=alt.Y("Brand:N", sort="-x", title=None),
-        color=alt.Color("type:N", scale=alt.Scale(range=[FOCUS, PREV]), title=None),
+        color=alt.Color("type:N", scale=alt.Scale(domain=["Core (Reckitt)", "Competitor"], range=[FOCUS, PREV]), title=None),
         tooltip=["Brand", "health_score", "growth", "margin", "rating", "position", "position_source"]),
         use_container_width=True)
     st.dataframe(h[["rank", "Brand", "type", "health_score", "growth", "margin", "rating", "position", "position_source",

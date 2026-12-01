@@ -69,3 +69,25 @@ def test_diagnostics_requires_comparison(client):
 def test_generic_kpi_endpoint(client):
     rows = client.get("/api/kpi/revenue?brands=Dettol&by=Retailer&period=MTD").json()
     assert len(rows) == 10 and {"current", "previous", "delta_pct"} <= set(rows[0])
+
+
+# ---------------------------------------------------------------- deployment: Ask rate limit
+def test_ask_rate_limit_per_ip_and_total():
+    from fastapi import HTTPException
+
+    from llm.routes import RateLimiter
+    rl = RateLimiter(per_ip=2, total=3, window=3600)
+    rl.check("a", 0)
+    rl.check("a", 1)
+    with pytest.raises(HTTPException) as e:
+        rl.check("a", 2)                 # third question from the same IP within the hour
+    assert e.value.status_code == 429
+    rl.check("b", 3)                     # another client is still served...
+    with pytest.raises(HTTPException):
+        rl.check("c", 4)                 # ...until the server-wide cap is reached
+    rl.check("a", 3601.5)                # the window slides: an hour later it's allowed again
+
+
+def test_rate_limit_is_off_by_default(client):
+    from llm.routes import limiter
+    assert limiter.per_ip == 0 and limiter.total == 0

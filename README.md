@@ -77,6 +77,23 @@ Pick one of the 5 Reckitt brands; every page then shows only that brand and its 
 
 The view (brand, period, comparison, filters) is kept in the URL, so any view can be bookmarked or shared.
 
+## Deploy (Render)
+
+The repo has a [`Dockerfile`](Dockerfile) (React build + Python runtime; the data model and the embedding index are baked in at build time) and a Render Blueprint, [`render.yaml`](render.yaml), with two free web services:
+
+| Service | What | Health check |
+|---|---|---|
+| `brandpulse` | FastAPI + React dashboard + Ask the Data | `/api/meta` |
+| `brandpulse-workbench` | Streamlit analyst workbench | `/_stcore/health` |
+
+1. Render dashboard → **New → Blueprint** → connect GitHub and pick this repo.
+2. Enter `GEMINI_API_KEY` when asked (stored as a Render secret). Without a key, set `LLM_PROVIDER=offline`.
+3. Apply. Every push to `main` redeploys.
+
+Ask the Data spends your LLM quota on a public URL, so it is rate-limited: `ASK_LIMIT_PER_IP_PER_HOUR` (default 20) and `ASK_LIMIT_PER_HOUR` (default 200 for the whole server); HTTP 429 beyond that. Free instances sleep after ~15 minutes idle; the first request after that takes about a minute. Peak memory is ~330 MB, inside the free 512 MB.
+
+Locally: `docker build -t brandpulse . && docker run -p 8000:8000 brandpulse`.
+
 ## Analyst workbench (Streamlit)
 
 ```bash

@@ -1,0 +1,15 @@
+.git
+.github
+.venv
+**/__pycache__
+**/*.pyc
+.pytest_cache
+.ipynb_checkpoints
+.env
+web/node_modules
+web/dist
+data/processed
+data/chroma
+study-notes
+docs/screenshots
+notebooks
